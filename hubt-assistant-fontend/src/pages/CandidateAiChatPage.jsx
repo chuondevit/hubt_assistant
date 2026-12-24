@@ -2,8 +2,9 @@ import {
   BookOpen, BarChart3, GraduationCap, Compass, MessageCirclePlus, History,
   ArrowUp, ArrowDown, ArrowUpRight, ChevronDown, Check, AlertCircle, Copy,
   Search, X, Database, ArrowLeft, BrainCircuit, Sparkles, ShieldCheck,
+  Mic, MicOff, PhoneCall, Volume2,
 } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { Link } from 'react-router-dom'
 import logo from '../assets/hubt-logo.png'
@@ -14,6 +15,9 @@ import {
   getChatSessions,
   sendChatMessage,
 } from '../services/chatApi'
+import VoiceCallDialog from '../components/public/VoiceCallDialog'
+import useVoiceCall from '../hooks/useVoiceCall'
+import * as voice from '../services/voice'
 import './CandidateAiChatPage.v47.css'
 
 const candidatePrompts = [
@@ -138,7 +142,12 @@ export default function CandidateAiChatPage() {
   const [showBottom, setShowBottom] = useState(false)
   const [ctxStatus, setCtxStatus] = useState(null)
   const [syncEnabled, setSyncEnabled] = useState(true)
+  const [callOpen, setCallOpen] = useState(false)
+  const [micOn, setMicOn] = useState(false)
+  const [speakingId, setSpeakingId] = useState(null)
   const copyTimer = useRef(null)
+  const micRef = useRef(null)
+  const deliverRef = useRef(null)
   const sendLock = useRef(false), version = useRef(0)
   const scrollRef = useRef(null), textareaRef = useRef(null), historyRef = useRef(null), historyButton = useRef(null)
   const displayName = user?.fullName?.trim() || 'bạn'
@@ -146,6 +155,26 @@ export default function CandidateAiChatPage() {
   const visibleSessions = sessions.filter(session => (session.title || 'Cuộc trò chuyện mới').toLocaleLowerCase('vi-VN').includes(historyQuery.trim().toLocaleLowerCase('vi-VN')))
   useEffect(() => () => clearTimeout(copyTimer.current), [])
   const disabled = sending || historyLoading || messagesLoading
+
+  // Một hàm gửi duy nhất cho cả chat và cuộc gọi: giọng nói và gõ tay dùng chung
+  // phiên chat, chung lịch sử và chung ngữ cảnh hồ sơ đã đồng bộ.
+  const voiceAsk = useCallback(async (content) => {
+    setError('')
+    sendLock.current = true
+    setSending(true)
+    try {
+      return await deliverRef.current(content)
+    } catch (e) {
+      const message = errorText(e, 'Không gửi được câu hỏi. Bạn có thể thử lại.')
+      setError(message)
+      throw new Error(message)
+    } finally {
+      sendLock.current = false
+      setSending(false)
+    }
+  }, [])
+
+  const call = useVoiceCall(voiceAsk)
 
   useEffect(() => {
     let live = true
@@ -224,27 +253,69 @@ export default function CandidateAiChatPage() {
     setActiveId(null); setMessages([]); setText(''); setError(''); setHistoryOpen(false); setHistoryQuery('')
     requestAnimationFrame(() => textareaRef.current?.focus())
   }
+  async function deliver(content) {
+    let sessionId = activeId
+    if (!sessionId) {
+      const session = await createChatSession()
+      if (!session?.id) throw new Error('Không tạo được phiên chat.')
+      sessionId = session.id; setActiveId(sessionId); setSessions(old => [session, ...old])
+    }
+    setMessages(old => [...old, { id: `local-${Date.now()}`, role: 'USER', content, createdAt: new Date().toISOString() }])
+    const reply = await sendChatMessage(sessionId, content, syncEnabled)
+    const normalized = normalizeMessage(reply)
+    setMessages(old => [...old, normalized])
+    refreshSessions().catch(() => {})
+    return normalized
+  }
+
+  deliverRef.current = deliver
+
   async function send(value = text) {
     const content = String(value || '').trim()
     if (!content || sendLock.current || disabled) return
-    sendLock.current = true; version.current++; setSending(true); setError('')
+    sendLock.current = true; version.current++; setSending(true); setError(''); setText('')
     let sessionId = activeId
     try {
-      if (!sessionId) {
-        const session = await createChatSession()
-        if (!session?.id) throw new Error('Không tạo được phiên chat.')
-        sessionId = session.id; setActiveId(sessionId); setSessions(old => [session, ...old])
-      }
-      setMessages(old => [...old, { id: `local-${Date.now()}`, role: 'USER', content, createdAt: new Date().toISOString() }])
-      setText('')
-      const reply = await sendChatMessage(sessionId, content, syncEnabled)
-      setMessages(old => [...old, normalizeMessage(reply)])
-      refreshSessions().catch(() => {})
+      await deliver(content)
     } catch (e) {
       setError(errorText(e, 'Không gửi được câu hỏi. Bạn có thể thử lại.')); setText(content)
       if (sessionId) { try { setMessages((await getChatMessages(sessionId)).map(normalizeMessage)) } catch {} }
     } finally { sendLock.current = false; setSending(false); requestAnimationFrame(() => textareaRef.current?.focus()) }
   }
+
+  function toggleMic() {
+    if (!voice.speechInSupported()) {
+      setError('Trình duyệt không hỗ trợ nhập bằng giọng nói. Hãy dùng Chrome hoặc Edge bản mới.')
+      return
+    }
+    if (micOn) { micRef.current?.abort(); micRef.current = null; setMicOn(false); return }
+    setError('')
+    const mic = voice.listenOnce({
+      onPartial: next => setText(next),
+      onFinal: next => { micRef.current = null; setMicOn(false); setText(next); textareaRef.current?.focus() },
+      onEnd: () => { micRef.current = null; setMicOn(false) },
+      onError: code => {
+        micRef.current = null; setMicOn(false)
+        if (code === 'not-allowed' || code === 'service-not-allowed') setError('Chưa được cấp quyền micro. Hãy cho phép micro trong trình duyệt rồi thử lại.')
+      },
+    })
+    if (!mic) { setError('Không mở được micro. Hãy kiểm tra micro và quyền truy cập.'); return }
+    micRef.current = mic
+    setMicOn(true)
+  }
+
+  function readAloud(message) {
+    if (speakingId === message.id) { voice.stopSpeaking(); setSpeakingId(null); return }
+    setSpeakingId(message.id)
+    voice.speak(message.content, { onEnd: () => setSpeakingId(null) })
+  }
+
+  function closeCall() {
+    call.end()
+    setCallOpen(false)
+  }
+
+  useEffect(() => () => { voice.stopSpeaking(); micRef.current?.abort() }, [])
 
   return (
     <main className="hubt-ai-shell a47-chat">
@@ -264,6 +335,14 @@ export default function CandidateAiChatPage() {
               style={syncEnabled ? { borderColor: '#08795d', color: '#075c46', background: '#ebf7f2' } : undefined}
             >
               <Sparkles size={16} /><span>{syncEnabled ? 'Đồng bộ hồ sơ: Bật' : 'Đồng bộ hồ sơ: Tắt'}</span>
+            </button>
+            <button
+              type="button"
+              className="hubt-ai-secondary"
+              onClick={() => { setError(''); setCallOpen(true) }}
+              title="Gọi và nói chuyện trực tiếp với AI bằng giọng nói"
+            >
+              <PhoneCall size={16} /><span>Gọi AI</span>
             </button>
             <div className="hubt-ai-history-anchor" ref={historyRef}>
               <button type="button" ref={historyButton} className="hubt-ai-secondary" aria-expanded={historyOpen} aria-controls="hubt-history" onClick={() => { setHistoryOpen(v => !v); setHistoryQuery('') }}>
@@ -339,6 +418,16 @@ export default function CandidateAiChatPage() {
                       <div className="hubt-ai-message__content">{isUser ? <p>{message.content}</p> : <ReplyContent content={message.content} />}</div>
                       {!isUser && (
                         <div className="a47-message-actions">
+                          <button
+                            type="button"
+                            className={'a47-speak ' + (speakingId === message.id ? 'is-on' : '')}
+                            aria-label="Đọc to câu trả lời"
+                            title="Đọc to câu trả lời"
+                            onClick={() => readAloud(message)}
+                          >
+                            <Volume2 size={16} />
+                            <span>{speakingId === message.id ? 'Đang đọc' : 'Đọc'}</span>
+                          </button>
                           <button type="button" aria-label="Sao chép câu trả lời" title="Sao chép câu trả lời" onClick={() => copyMessage(message)}>
                             {copiedId === message.id ? <Check size={16} /> : <Copy size={16} />}
                             <span>{copiedId === message.id ? 'Đã sao chép' : 'Sao chép'}</span>
@@ -381,12 +470,32 @@ export default function CandidateAiChatPage() {
             onKeyDown={event => { if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); send() } }}
           />
           <div className="a47-composer-bottom">
-            <span>Enter để gửi · Shift + Enter để xuống dòng</span>
-            <button aria-label="Gửi câu hỏi" title="Gửi câu hỏi" type="submit" disabled={!text.trim() || disabled}><ArrowUp size={22} strokeWidth={2.3} /></button>
+            <span>Enter để gửi · Shift + Enter để xuống dòng{micOn ? ' · Đang nghe…' : ''}</span>
+            <div className="a47-composer-actions">
+              <button
+                type="button"
+                className={'a47-mic ' + (micOn ? 'is-on' : '')}
+                aria-label={micOn ? 'Dừng nhập bằng giọng nói' : 'Nhập câu hỏi bằng giọng nói'}
+                title={micOn ? 'Dừng nhập bằng giọng nói' : 'Nhập câu hỏi bằng giọng nói'}
+                aria-pressed={micOn}
+                onClick={toggleMic}
+                disabled={!voice.speechInSupported() || disabled}
+              >
+                {micOn ? <MicOff size={18} /> : <Mic size={18} />}
+              </button>
+              <button aria-label="Gửi câu hỏi" title="Gửi câu hỏi" type="submit" disabled={!text.trim() || disabled}><ArrowUp size={22} strokeWidth={2.3} /></button>
+            </div>
           </div>
         </form>
         <small>AI chỉ nhận điểm số, DISC, tổ hợp và kết quả HUBT-5P ẩn danh (không gửi họ tên, email, SĐT, CCCD). Luôn đối chiếu thông tin chính thức tại tuyensinh.hubt.edu.vn.</small>
       </footer>
+
+      <VoiceCallDialog
+        open={callOpen}
+        call={call}
+        messages={messages}
+        onClose={closeCall}
+      />
     </main>
   )
 }
