@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import {
   Activity, ChartNoAxesCombined, Database, Download, FlaskConical, Layers, Play,
   RefreshCw, ArrowRight, Info, BookOpen, Calculator, BarChart3, HardDrive,
-  Compass, ShieldCheck, Wallet,
+  Compass, ShieldCheck, Wallet, GraduationCap, ClipboardList, Users, Heart,
 } from 'lucide-react'
 import apiClient from '../services/apiClient'
 import PublicResearch from './PublicResearch'
@@ -77,6 +77,33 @@ function HubtPersonalizationSection({ framework, base }) {
 
   const discTotal = disc.reduce((a, b) => a + Number(b || 0), 0)
 
+  // 5 trụ cột HUBT-5P: ưu tiên dữ liệu backend, thiếu thì dùng trọng số chuẩn.
+  const pillars = framework?.pillars?.length ? framework.pillars : [
+    { key: 'academic', name: 'Học lực chuyên ngành', weight: 30 },
+    { key: 'combination', name: 'Tổ hợp tuyển sinh', weight: 25 },
+    { key: 'disc', name: 'Hành vi DISC', weight: 20 },
+    { key: 'interest', name: 'Sở thích & mục tiêu', weight: 15 },
+    { key: 'finance', name: 'Tài chính & điều kiện', weight: 10 },
+  ]
+  const colors = ['#15492C', '#2E7D4C', '#4CA169', '#86C39A', '#C3E2CC']
+  const icons = [GraduationCap, ClipboardList, Users, Heart, Wallet]
+  const weightSum = pillars.reduce((a, p) => a + (Number(p.weight) || 0), 0) || 1
+  let running = 0
+  const donutSlices = pillars.map((p, i) => {
+    const w = Number(p.weight) || 0
+    const start = running / weightSum
+    running += w
+    const mid = ((start + running / weightSum) / 2) * 2 * Math.PI - Math.PI / 2
+    return {
+      color: colors[i % colors.length],
+      label: Math.round(w) + '%',
+      left: (35 * Math.cos(mid)).toFixed(2) + '%',
+      top: (35 * Math.sin(mid)).toFixed(2) + '%',
+      dark: i < 3,
+      stop: `${colors[i % colors.length]} ${(start * 100).toFixed(2)}% ${(running / weightSum * 100).toFixed(2)}%`,
+    }
+  })
+
   async function runSimulation(e) {
     e.preventDefault()
     if (Math.abs(discTotal - 100) > 0.05) {
@@ -107,16 +134,48 @@ function HubtPersonalizationSection({ framework, base }) {
 
   return (
     <div className="ml42-stack">
-      <section className="ml42-panel">
-        <div className="ml42-section-head">
+      <section className="ml54-panel5">
+        <div className="ml54-cols">
           <div>
             <h2>{framework?.name || 'Bộ quy tắc chọn ngành cá nhân hóa HUBT-5P'}</h2>
-            <p>{framework?.subtitle || 'Chuyển hóa từ mô hình nghiên cứu tổng quát (Toàn quốc / ĐHQG) sang đặc thù thực tế của sinh viên HUBT.'}</p>
+            <div className="ml54-rule" />
+            <p className="ml54-desc">{framework?.subtitle || 'Mô hình gợi ý ngành của HUBT dựa trên 5 trụ cột, kết hợp dữ liệu học tập, tuyển sinh, hành vi, sở thích và điều kiện cá nhân để đưa ra gợi ý phù hợp trên 26 ngành đào tạo.'}</p>
+            <div className="ml54-stats">
+              <div><Layers size={30} strokeWidth={1.6} /><div><b>26 ngành</b><small>Đào tạo tại HUBT</small></div></div>
+              <div><Compass size={30} strokeWidth={1.6} /><div><b>5 trụ cột</b><small>Của mô hình HUBT-5P</small></div></div>
+            </div>
           </div>
-          <Compass size={26} />
+          <div className="ml54-donutwrap">
+            <div className="ml54-donut" style={{ background: `conic-gradient(${donutSlices.map(s => s.stop).join(',')})` }}>
+              <span className="ml54-hub">HUBT-5P</span>
+              {donutSlices.map((s, i) => (
+                <span key={i} className="ml54-lbl" style={{ left: `calc(50% + ${s.left})`, top: `calc(50% + ${s.top})`, color: s.dark ? '#fff' : '#15301F' }}>{s.label}</span>
+              ))}
+            </div>
+            <div className="ml54-legend">
+              {pillars.map((p, i) => (
+                <div key={p.key || i}><i style={{ background: colors[i % colors.length] }} />{p.name} — <b>{p.weight}%</b></div>
+              ))}
+            </div>
+          </div>
         </div>
+        <div className="ml54-pillars">
+          {pillars.map((p, i) => {
+            const Icon = icons[i % icons.length]
+            return (
+              <article key={p.key || i} className="ml54-pil">
+                <Icon size={30} strokeWidth={1.5} />
+                <span>{p.name}</span>
+                <b>{p.weight}%</b>
+              </article>
+            )
+          })}
+        </div>
+      </section>
 
-        <div className="ml42-table-wrap" style={{ marginBottom: 18 }}>
+      <section className="ml54-sect">
+        <div className="ml54-stitle"><h2>Từ dữ liệu nghiên cứu đến đặc thù HUBT</h2></div>
+        <div className="ml54-cmp">
           <table className="ml42-table">
             <thead>
               <tr>
@@ -136,32 +195,14 @@ function HubtPersonalizationSection({ framework, base }) {
             </tbody>
           </table>
         </div>
-
-        <h3 style={{ margin: '12px 0 10px', fontSize: 15.5 }}>5 trụ cột chuẩn hóa cho 26 ngành HUBT</h3>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 12 }}>
-          {(framework?.pillars || []).map((p) => (
-            <article key={p.key} style={{ padding: 14, borderRadius: 12, border: '1px solid #d7e6de', background: '#f8fcfa' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                <strong style={{ fontSize: 14, color: '#0d3b31' }}>{p.name}</strong>
-                <span style={{ fontSize: 12, fontWeight: 700, padding: '2px 8px', borderRadius: 999, background: '#08795d', color: '#fff' }}>{p.weight}%</span>
-              </div>
-              <p style={{ margin: 0, fontSize: 13, color: '#4d635d', lineHeight: 1.55 }}>{p.detail}</p>
-            </article>
-          ))}
-        </div>
       </section>
 
-      <section className="ml42-panel">
-        <div className="ml42-section-head">
-          <div>
-            <h2>Mô phỏng trực tiếp trên 26 ngành HUBT K31 2026</h2>
-            <p>Thử nghiệm quy tắc HUBT-5P với điểm THPT, DISC, phương thức xét tuyển và ngân sách học phí thực tế (không thay đổi hồ sơ đã lưu).</p>
-          </div>
-          <Calculator size={24} />
-        </div>
-
-        <form onSubmit={runSimulation} style={{ display: 'grid', gap: 14 }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 10 }}>
+      <section className="ml54-sect">
+        <div className="ml54-stitle"><h2>Mô phỏng trực tiếp trên 26 ngành HUBT</h2></div>
+        <div className="ml54-sim">
+          <div className="ml54-card">
+        <form onSubmit={runSimulation} className="ml54-form">
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: 10 }}>
             {['Toán', 'Ngữ văn', 'Tiếng Anh', 'Vật lý', 'Hóa học'].map((lbl, idx) => (
               <label key={lbl} style={{ display: 'grid', gap: 4, fontSize: 13, fontWeight: 600 }}>
                 {lbl}
@@ -169,7 +210,7 @@ function HubtPersonalizationSection({ framework, base }) {
               </label>
             ))}
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))', gap: 10 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 10 }}>
             {['DISC D (%)', 'DISC I (%)', 'DISC S (%)', 'DISC C (%)'].map((lbl, idx) => (
               <label key={lbl} style={{ display: 'grid', gap: 4, fontSize: 13, fontWeight: 600 }}>
                 {lbl}
@@ -177,7 +218,7 @@ function HubtPersonalizationSection({ framework, base }) {
               </label>
             ))}
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 10 }}>
+          <div className="ml54-form-row" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 10 }}>
             <label style={{ display: 'grid', gap: 4, fontSize: 13, fontWeight: 600 }}>
               Phương thức xét tuyển
               <select value={method} onChange={e => setMethod(e.target.value)} style={{ padding: '8px 10px', borderRadius: 9, border: '1px solid #cbd9d2' }}>
@@ -218,11 +259,35 @@ function HubtPersonalizationSection({ framework, base }) {
           </div>
           {simError && <div role="alert" className="ml42-warning">{simError}</div>}
         </form>
+          </div>
 
+          <div className="ml54-card">
+            <h3>Kết quả mô phỏng</h3>
+            {!simResult?.predictions && (
+              <div className="ml54-empty">
+                <div className="ml54-art" aria-hidden="true">
+                  <svg viewBox="0 0 230 140" fill="none">
+                    <ellipse cx="115" cy="128" rx="96" ry="7" fill="#EFF7F1" />
+                    <path d="M40 44c-8-10-20-10-26-4 6 9 17 11 26 4z" fill="#CDE7D5" />
+                    <path d="M44 56c-12-2-19 4-20 12 9 3 17-3 20-12z" fill="#BEE0C8" />
+                    <path d="M190 44c8-10 20-10 26-4-6 9-17 11-26 4z" fill="#CDE7D5" />
+                    <path d="M186 56c12-2 19 4 20 12-9 3-17-3-20-12z" fill="#BEE0C8" />
+                    <rect x="66" y="34" width="98" height="66" rx="5" fill="#fff" stroke="#2E7D4C" strokeWidth="2.5" />
+                    <rect x="58" y="100" width="114" height="7" rx="3.5" fill="#2E7D4C" />
+                    <rect x="86" y="78" width="11" height="14" rx="1.5" fill="#8FCBA4" />
+                    <rect x="104" y="68" width="11" height="24" rx="1.5" fill="#4CA169" />
+                    <rect x="122" y="58" width="11" height="34" rx="1.5" fill="#2E7D4C" />
+                    <path d="M170 26l2 6M182 32l-4 4M176 18l3 5" stroke="#8FCBA4" strokeWidth="2.5" strokeLinecap="round" />
+                  </svg>
+                </div>
+                <h3>Chưa có kết quả</h3>
+                <p>Hãy nhập đầy đủ thông tin và nhấn “Chạy mô phỏng” để xem gợi ý ngành phù hợp trên 26 ngành HUBT.</p>
+              </div>
+            )}
         {simResult?.predictions && (
-          <div style={{ marginTop: 18, display: 'grid', gap: 10 }}>
-            <div style={{ fontSize: 13.5, fontWeight: 650, color: '#075c46' }}>
-              Top 5 / {simResult.majorCount} ngành HUBT phù hợp nhất (HUBT-5P):
+          <div className="ml54-results">
+            <div className="ml54-results-title">
+              Top 5 / {simResult.majorCount} ngành HUBT phù hợp nhất (HUBT-5P)
             </div>
             {simResult.predictions.slice(0, 5).map((item) => (
               <article key={item.majorCode} style={{ display: 'grid', gridTemplateColumns: 'auto 1fr auto', gap: 12, alignItems: 'center', padding: 13, borderRadius: 12, border: '1px solid #d7e5de', background: '#fff' }}>
@@ -247,6 +312,8 @@ function HubtPersonalizationSection({ framework, base }) {
             ))}
           </div>
         )}
+          </div>
+        </div>
       </section>
     </div>
   )

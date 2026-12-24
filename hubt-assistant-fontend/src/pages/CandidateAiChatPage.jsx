@@ -1,6 +1,6 @@
 import {
   BookOpen, BarChart3, GraduationCap, Compass, MessageCirclePlus, History,
-  ArrowUp, ArrowDown, ArrowUpRight, ChevronDown, Check, AlertCircle, Copy,
+  ArrowUp, ArrowDown, ArrowUpRight, Check, AlertCircle, Copy,
   Search, X, Database, ArrowLeft, BrainCircuit, Sparkles, ShieldCheck,
   Mic, MicOff, PhoneCall, Volume2,
 } from 'lucide-react'
@@ -319,6 +319,39 @@ export default function CandidateAiChatPage() {
 
   return (
     <main className="hubt-ai-shell a47-chat">
+      <aside className={'a47-side' + (historyOpen ? ' is-open' : '')} aria-label="Lịch sử trò chuyện">
+        <div className="a47-side-head">
+          <h2>Cuộc trò chuyện</h2>
+          <button type="button" className="a47-side-close" aria-label="Đóng lịch sử" onClick={() => { setHistoryOpen(false); historyButton.current?.focus() }}><X size={18} /></button>
+        </div>
+        <button type="button" className="a47-newchat" disabled={disabled} onClick={newChat}>
+          <MessageCirclePlus size={17} /><span>Cuộc trò chuyện mới</span>
+        </button>
+        <label className="a47-history-search">
+          <Search size={16} />
+          <input aria-label="Tìm cuộc trò chuyện" placeholder="Tìm cuộc trò chuyện..." value={historyQuery} onChange={e => setHistoryQuery(e.target.value)} />
+        </label>
+        {historyLoading ? <p className="a47-side-empty">Đang tải…</p> : !visibleSessions.length ? (
+          <p className="a47-side-empty">{historyQuery ? 'Không tìm thấy cuộc trò chuyện.' : 'Chưa có cuộc trò chuyện.'}</p>
+        ) : (
+          <div className="hubt-ai-history-list">
+            {visibleSessions.map(session => (
+              <button type="button" key={session.id} disabled={disabled} className={activeId === session.id ? 'active' : ''} onClick={() => { setError(''); setActiveId(session.id); setHistoryOpen(false) }}>
+                <span><strong>{session.title || 'Cuộc trò chuyện mới'}</strong><small>{formatDate(session.updatedAt || session.createdAt)}</small></span>
+                {activeId === session.id && <Check size={15} />}
+              </button>
+            ))}
+          </div>
+        )}
+        <div className="a47-side-tips">
+          <h4>Gợi ý nhanh</h4>
+          {prompts.slice(0, 3).map(([Icon, prompt]) => (
+            <button type="button" key={prompt} disabled={disabled} onClick={() => send(prompt)}><Icon size={14} /> {prompt}</button>
+          ))}
+        </div>
+      </aside>
+
+      <section className="a47-main">
       <header className="a47-toolbar">
         <div className="a47-toolbar-inner">
           <div className="a47-toolbar-title">
@@ -344,50 +377,19 @@ export default function CandidateAiChatPage() {
             >
               <PhoneCall size={16} /><span>Gọi AI</span>
             </button>
-            <div className="hubt-ai-history-anchor" ref={historyRef}>
-              <button type="button" ref={historyButton} className="hubt-ai-secondary" aria-expanded={historyOpen} aria-controls="hubt-history" onClick={() => { setHistoryOpen(v => !v); setHistoryQuery('') }}>
-                <History size={17} /><span>Lịch sử</span><ChevronDown size={14} />
-              </button>
-              {historyOpen && (
-                <section className="hubt-ai-history-popover" id="hubt-history" aria-label="Lịch sử trò chuyện">
-                  <div className="a47-history-head"><h2>Cuộc trò chuyện</h2><button type="button" aria-label="Đóng lịch sử" onClick={() => setHistoryOpen(false)}><X size={18} /></button></div>
-                  <label className="a47-history-search"><Search size={17} /><input aria-label="Tìm cuộc trò chuyện" placeholder="Tìm cuộc trò chuyện..." value={historyQuery} onChange={e => setHistoryQuery(e.target.value)} /></label>
-                  {historyLoading ? <p>Đang tải…</p> : !visibleSessions.length ? <p>{historyQuery ? 'Không tìm thấy cuộc trò chuyện.' : 'Chưa có cuộc trò chuyện.'}</p> : (
-                    <div className="hubt-ai-history-list">
-                      {visibleSessions.map(session => (
-                        <button type="button" key={session.id} disabled={disabled} className={activeId === session.id ? 'active' : ''} onClick={() => { setError(''); setActiveId(session.id); setHistoryOpen(false); historyButton.current?.focus() }}>
-                          <span><strong>{session.title || 'Cuộc trò chuyện mới'}</strong><small>{formatDate(session.updatedAt || session.createdAt)}</small></span>
-                          {activeId === session.id && <Check size={15} />}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </section>
-              )}
-            </div>
+            <button
+              type="button"
+              ref={historyButton}
+              className="hubt-ai-secondary a47-history-toggle"
+              aria-expanded={historyOpen}
+              onClick={() => { setHistoryOpen(v => !v); setHistoryQuery('') }}
+            >
+              <History size={17} /><span>Lịch sử</span>
+            </button>
             <button type="button" className="hubt-ai-new" aria-label="Chat mới" disabled={disabled} onClick={newChat}><MessageCirclePlus size={18} /><span>Chat mới</span></button>
           </div>
         </div>
       </header>
-
-      {ctxStatus && (
-        <div style={{ background: '#f2f9f5', borderBottom: '1px solid #d7e7df', padding: '8px 16px' }}>
-          <div style={{ maxWidth: 880, margin: '0 auto', display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, fontSize: 12.5, color: '#24453d' }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontWeight: 700, color: '#075c46' }}>
-              <ShieldCheck size={15} /> {syncEnabled ? 'Đã đồng bộ ẩn danh cho AI:' : 'Đang tắt đồng bộ hồ sơ:'}
-            </span>
-            <Link to="/candidate/academic" style={{ padding: '2px 9px', borderRadius: 999, background: ctxStatus.hasAcademic ? '#def4ea' : '#fff3e8', color: ctxStatus.hasAcademic ? '#086449' : '#964b00', fontWeight: 600, textDecoration: 'none' }}>
-              {ctxStatus.hasAcademic ? `Học lực ✓ (${ctxStatus.bestCombination || 'THPT'}: ${ctxStatus.bestCombinationScore ?? '—'}đ)` : 'Học lực: Chưa đủ 5 môn'}
-            </Link>
-            <Link to="/candidate/disc" style={{ padding: '2px 9px', borderRadius: 999, background: ctxStatus.hasDisc ? '#def4ea' : '#fff3e8', color: ctxStatus.hasDisc ? '#086449' : '#964b00', fontWeight: 600, textDecoration: 'none' }}>
-              {ctxStatus.hasDisc ? `DISC ✓ (${ctxStatus.discCode || 'Đã lưu'})` : 'DISC: Chưa làm'}
-            </Link>
-            <Link to="/candidate/recommendations" style={{ padding: '2px 9px', borderRadius: 999, background: ctxStatus.hasRecommendations ? '#e2effc' : '#f1f4f2', color: ctxStatus.hasRecommendations ? '#104a85' : '#556862', fontWeight: 600, textDecoration: 'none' }}>
-              {ctxStatus.hasRecommendations ? `HUBT-5P/ML ✓ (Top 1: ${ctxStatus.topMajorName} · ${ctxStatus.topMajorScore}/100)` : 'HUBT-5P/ML: Chưa đủ dữ liệu'}
-            </Link>
-          </div>
-        </div>
-      )}
 
       <section className="hubt-ai-scroll" ref={scrollRef} aria-label="Nội dung trò chuyện" onScroll={e => { const el = e.currentTarget; setShowBottom(el.scrollHeight - el.scrollTop - el.clientHeight > 80) }}>
         <div className={'hubt-ai-thread' + (!messages.length && !sending && !messagesLoading ? ' is-empty' : '')}>
@@ -489,6 +491,42 @@ export default function CandidateAiChatPage() {
         </form>
         <small>AI chỉ nhận điểm số, DISC, tổ hợp và kết quả HUBT-5P ẩn danh (không gửi họ tên, email, SĐT, CCCD). Luôn đối chiếu thông tin chính thức tại tuyensinh.hubt.edu.vn.</small>
       </footer>
+      </section>
+
+      <aside className="a47-ctx" aria-label="Hồ sơ đồng bộ và giọng nói">
+        <h4>Hồ sơ đồng bộ cho AI</h4>
+        <div className="a47-kv"><span>Học lực</span><b>{ctxStatus?.hasAcademic ? `${ctxStatus.bestCombination || 'THPT'}: ${ctxStatus.bestCombinationScore ?? '—'}đ` : 'Chưa đủ 5 môn'}</b></div>
+        <div className="a47-kv"><span>DISC</span><b>{ctxStatus?.hasDisc ? ctxStatus.discCode || 'Đã lưu' : 'Chưa làm'}</b></div>
+        <div className="a47-kv"><span>Ngành Top 1</span><b>{ctxStatus?.topMajorName || '—'}</b></div>
+        <div className="a47-kv"><span>Điểm HUBT-5P</span><b>{ctxStatus?.topMajorScore != null ? ctxStatus.topMajorScore + '/100' : '—'}</b></div>
+        <div className="a47-ctx-block">
+          <h4>Cập nhật hồ sơ</h4>
+          <p><ShieldCheck size={14} /> {syncEnabled ? 'Đang đồng bộ ẩn danh cho AI.' : 'Đang tắt đồng bộ hồ sơ.'}</p>
+          <div className="a47-ctx-chip">
+            <Link className={ctxStatus?.hasAcademic ? '' : 'pending'} to="/candidate/academic">Học tập</Link>
+            <Link className={ctxStatus?.hasDisc ? '' : 'pending'} to="/candidate/disc">DISC</Link>
+            <Link className={ctxStatus?.hasRecommendations ? '' : 'pending'} to="/candidate/recommendations">Gợi ý ngành</Link>
+          </div>
+        </div>
+        <div className="a47-ctx-block">
+          <h4>Giọng nói</h4>
+          <div className="a47-voice-card">
+            <span className="ring"><Volume2 size={16} /></span>
+            <div>Đọc câu trả lời<small>{speakingId ? 'Đang đọc…' : 'Tiếng Việt'}</small></div>
+            <button
+              type="button"
+              disabled={!messages.some(m => m.role === 'ASSISTANT')}
+              onClick={() => { const last = [...messages].reverse().find(m => m.role === 'ASSISTANT'); if (last) readAloud(last) }}
+            >
+              {speakingId ? 'Dừng' : 'Đọc'}
+            </button>
+          </div>
+        </div>
+        <div className="a47-ctx-block">
+          <h4>Nguồn tham chiếu</h4>
+          <p>Điểm THPT, kết quả DISC, ngân sách và xếp hạng HUBT-5P. Không gửi họ tên, email, SĐT, CCCD.</p>
+        </div>
+      </aside>
 
       <VoiceCallDialog
         open={callOpen}

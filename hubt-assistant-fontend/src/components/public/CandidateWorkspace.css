@@ -61,8 +61,10 @@
 .cw-navigation-inner{max-width:1296px;margin:auto;padding:9px 24px;display:flex;align-items:center;justify-content:center;gap:6px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#cbdad0 transparent}
 .cw-link{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:9px 15px;border-radius:8px;color:#56665f;text-decoration:none;font-size:13px;font-weight:400;white-space:nowrap;transition:background .18s,color .18s}
 .cw-link:hover{background:#f0f5f1;color:#185e3b}
-.cw-link.active{background:#e8f3eb;color:#126339;font-weight:700}
-.cw-link.active::after{content:"";position:absolute;bottom:-9px;height:3px;border-radius:3px 3px 0 0;background:#157849;left:16px;right:16px}
+.cw-link.active{background:#EFF7F1;color:#1B6B3A;font-weight:700;box-shadow:inset 0 0 0 1px #DCEBDF}
+.cw-link.active::after{display:none}
+.cw-navigation{background:#fff}
+.cw-shell:has(.ml42-page),.cw-shell:has(.ml42-page) .cw-content{background:#fff}
 .cw-content{flex:1;min-width:0;min-height:0;width:100%}
 .cw-shell .cw-page,.cw-shell .hr41-page,.cw-shell .ml42-page,.cw-shell .candidate-profile-page{max-width:1220px;width:100%;margin:0 auto;padding:32px 32px 48px;background:transparent;min-width:0}
 .cw-shell .cw-disc-page{max-width:1010px}

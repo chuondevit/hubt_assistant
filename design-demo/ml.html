@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Demo · Nghiên cứu ML</title>
+<link rel="stylesheet" href="tab.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hd"><div class="pad">
+    <div class="brand">
+      <img src="logo.png" alt="HUBT">
+      <div><strong>HUBT Assistant</strong><small>Trường Đại học Kinh doanh và Công nghệ Hà Nội</small></div>
+    </div>
+    <nav class="nav"><a class="on" href="#">Trang chủ</a><a href="#">Tuyển sinh</a><a href="#">Ngành học</a></nav>
+    <div class="acc"><span class="av">TD</span>Truong Duc
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>
+    </div>
+  </div></header>
+
+  <div class="pad">
+    <nav class="tabs">
+      <a href="#"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span>Tổng quan</a>
+      <a href="#"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg></span>Hồ sơ</a>
+      <a href="#"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h7v16H4z"/><path d="M13 5h7v16h-7z"/></svg></span>Học tập</a>
+      <a href="#"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20s-7-4.4-7-9a4 4 0 017-2.6A4 4 0 0119 11c0 4.6-7 9-7 9z"/></svg></span>Sở thích</a>
+      <a href="#"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>DISC</a>
+      <a href="#"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></span>Gợi ý ngành</a>
+      <a class="on" href="#"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18a3 3 0 11-3-3h12"/><circle cx="9" cy="15" r="3"/><path d="M12 3l7 4v7"/></svg></span>Nghiên cứu ML</a>
+      <a href="chat.html"><span class="ic"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12a8 8 0 01-8 8H7l-4 3V12a8 8 0 018-8h2a8 8 0 018 8z"/></svg></span>Chat AI</a>
+    </nav>
+
+    <div class="head">
+      <div>
+        <h1>Nghiên cứu Machine Learning &amp; Cá nhân hóa HUBT</h1>
+        <p>Ứng dụng Machine Learning để phân tích dữ liệu, gợi ý ngành học phù hợp và cá nhân hóa lộ trình học tập tại HUBT.</p>
+      </div>
+      <a class="reload"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 12a9 9 0 11-3-6.7"/><path d="M21 4v5h-5"/></svg>Tải lại</a>
+    </div>
+
+    <div class="subtabs">
+      <a class="on" href="#">Cá nhân hóa HUBT-5P</a>
+      <a href="#">Dữ liệu mở (ĐHQG &amp; UCI)</a>
+      <a href="#">So sánh mô hình ML</a>
+      <a href="#">Xử lý dữ liệu</a>
+      <a href="#">Chạy dự báo</a>
+    </div>
+
+    <!-- panel HUBT-5P -->
+    <section class="panel5">
+      <div class="cols">
+        <div>
+          <h2>Bộ quy tắc chọn ngành cá nhân hóa HUBT-5P</h2>
+          <div class="rule"></div>
+          <p class="desc">Mô hình gợi ý ngành của HUBT dựa trên 5 trụ cột, kết hợp dữ liệu học tập, tuyển sinh, hành vi, sở thích và điều kiện cá nhân để đưa ra gợi ý phù hợp trên 26 ngành đào tạo.</p>
+          <div class="stats">
+            <div class="stat">
+              <span class="ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 12l9 5 9-5"/><path d="M3 16l9 5 9-5"/></svg></span>
+              <div><b>26 ngành</b><small>Đào tạo tại HUBT</small></div>
+            </div>
+            <div class="stat">
+              <span class="ico"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/></svg></span>
+              <div><b>5 trụ cột</b><small>Của mô hình HUBT-5P</small></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="donutwrap">
+          <div class="donut">
+            <div class="hub">HUBT-5P</div>
+            <span class="lbl" style="left:256px;top:85px;transform:translate(-50%,-50%);color:#fff">30%</span>
+            <span class="lbl" style="left:212px;top:266px;transform:translate(-50%,-50%);color:#fff">25%</span>
+            <span class="lbl" style="left:58px;top:229px;transform:translate(-50%,-50%);color:#fff">20%</span>
+            <span class="lbl" style="left:62px;top:107px;transform:translate(-50%,-50%);color:#15301F">15%</span>
+            <span class="lbl" style="left:126px;top:62px;transform:translate(-50%,-50%);color:#15301F">10%</span>
+          </div>
+          <div class="legend">
+            <div><i style="background:#15492C"></i>Học lực chuyên ngành — <b>30%</b></div>
+            <div><i style="background:#2E7D4C"></i>Tổ hợp tuyển sinh — <b>25%</b></div>
+            <div><i style="background:#4CA169"></i>Hành vi DISC — <b>20%</b></div>
+            <div><i style="background:#86C39A"></i>Sở thích &amp; mục tiêu — <b>15%</b></div>
+            <div><i style="background:#C3E2CC"></i>Tài chính &amp; điều kiện — <b>10%</b></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pillars">
+        <div class="pil">
+          <span class="ico"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 4l9 4-9 4-9-4 9-4z"/><path d="M6 10v5c0 2 2.7 3.5 6 3.5s6-1.5 6-3.5v-5"/></svg></span>
+          <span>Học lực<br>chuyên ngành</span><b>30%</b>
+        </div>
+        <div class="pil">
+          <span class="ico"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>
+          <span>Tổ hợp<br>tuyển sinh</span><b>25%</b>
+        </div>
+        <div class="pil">
+          <span class="ico"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="10" r="2.6"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><path d="M15.5 15.2c2.6.3 4.5 1.8 4.5 4.8"/></svg></span>
+          <span>Hành vi<br>DISC</span><b>20%</b>
+        </div>
+        <div class="pil">
+          <span class="ico"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 20s-7-4.4-7-9a4 4 0 017-2.6A4 4 0 0119 11c0 4.6-7 9-7 9z"/></svg></span>
+          <span>Sở thích &amp;<br>mục tiêu</span><b>15%</b>
+        </div>
+        <div class="pil">
+          <span class="ico"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/><path d="M5 11.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/></svg></span>
+          <span>Tài chính &amp;<br>điều kiện</span><b>10%</b>
+        </div>
+      </div>
+    </section>
+
+    <!-- bảng so sánh -->
+    <section class="sect">
+      <div class="stitle"><h2>Từ dữ liệu nghiên cứu đến đặc thù HUBT</h2></div>
+      <div class="cmp">
+        <div class="r th"><div>Tiêu chí</div><div>Dữ liệu tham chiếu</div><div>HUBT-5P</div></div>
+        <div class="r"><div>Nguồn dữ liệu</div><div>Các bộ dữ liệu mở (ĐHQG, UCI)</div><div>Dữ liệu sinh viên, tuyển sinh và đặc thù 26 ngành HUBT</div></div>
+        <div class="r"><div>Số lượng đặc trưng</div><div>Nhiều đặc trưng chung (học lực, hành vi, sở thích, …)</div><div>5 nhóm đặc trưng cốt lõi, phù hợp bối cảnh HUBT</div></div>
+        <div class="r"><div>Mục tiêu mô hình</div><div>Dự đoán, phân loại, gợi ý ngành học</div><div>Gợi ý ngành phù hợp, cá nhân hóa theo sinh viên HUBT</div></div>
+        <div class="r"><div>Phạm vi áp dụng</div><div>Dữ liệu học thuật, mang tính tổng quát</div><div>Ứng dụng trực tiếp cho 26 ngành đào tạo của HUBT</div></div>
+      </div>
+    </section>
+
+    <!-- mô phỏng -->
+    <section class="sect">
+      <div class="stitle"><h2>Mô phỏng trực tiếp trên 26 ngành HUBT</h2></div>
+      <div class="sim">
+        <div class="card">
+          <div class="sub-t" style="margin-top:0;padding-top:0;border-top:0">Điểm học tập</div>
+          <div class="grp">
+            <div class="f"><span>Toán</span><div class="inp">8.2</div></div>
+            <div class="f"><span>Ngữ văn</span><div class="inp">7.2</div></div>
+            <div class="f"><span>Tiếng Anh</span><div class="inp">8.0</div></div>
+            <div class="f"><span>Vật lý</span><div class="inp">7.8</div></div>
+            <div class="f"><span>Hóa học</span><div class="inp">7.4</div></div>
+          </div>
+
+          <div class="sub-t">DISC (%)</div>
+          <div class="grp four">
+            <div class="f"><span>D</span><div class="inp">28</div></div>
+            <div class="f"><span>I</span><div class="inp">22</div></div>
+            <div class="f"><span>S</span><div class="inp">20</div></div>
+            <div class="f"><span>C</span><div class="inp">30</div></div>
+          </div>
+
+          <div class="sub-t"></div>
+          <div class="rowform"><span>Phương thức xét tuyển</span><div class="sel">Xét học bạ THPT
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B7C70" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div></div>
+          <div class="rowform"><span>Ngân sách học phí</span><div class="sel">Dưới 40 triệu/năm
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B7C70" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div></div>
+          <div class="rowform"><span>Khu vực ưu tiên</span><div class="sel">Khu vực 3 (không ưu tiên)
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B7C70" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div></div>
+          <div class="rowform" style="margin-bottom:0"><span>Mục tiêu nghề nghiệp</span><div class="sel">Làm việc tại doanh nghiệp, công ty
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6B7C70" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></div></div>
+
+          <div class="run">▶ Chạy mô phỏng</div>
+        </div>
+
+        <div class="card">
+          <h3>Kết quả mô phỏng</h3>
+          <div class="empty">
+            <div class="art">
+              <svg viewBox="0 0 230 140" fill="none">
+                <ellipse cx="115" cy="128" rx="96" ry="7" fill="#EFF7F1"/>
+                <path d="M40 44c-8-10-20-10-26-4 6 9 17 11 26 4z" fill="#CDE7D5"/>
+                <path d="M44 56c-12-2-19 4-20 12 9 3 17-3 20-12z" fill="#BEE0C8"/>
+                <path d="M190 44c8-10 20-10 26-4-6 9-17 11-26 4z" fill="#CDE7D5"/>
+                <path d="M186 56c12-2 19 4 20 12-9 3-17-3-20-12z" fill="#BEE0C8"/>
+                <rect x="66" y="34" width="98" height="66" rx="5" fill="#fff" stroke="#2E7D4C" stroke-width="2.5"/>
+                <rect x="58" y="100" width="114" height="7" rx="3.5" fill="#2E7D4C"/>
+                <rect x="86" y="78" width="11" height="14" rx="1.5" fill="#8FCBA4"/>
+                <rect x="104" y="68" width="11" height="24" rx="1.5" fill="#4CA169"/>
+                <rect x="122" y="58" width="11" height="34" rx="1.5" fill="#2E7D4C"/>
+                <path d="M170 26l2 6M182 32l-4 4M176 18l3 5" stroke="#8FCBA4" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3>Chưa có kết quả</h3>
+            <p>Hãy nhập đầy đủ thông tin và nhấn “Chạy mô phỏng” để xem gợi ý ngành phù hợp trên 26 ngành HUBT.</p>
+          </div>
+        </div>
+      </div>
+      <a class="back"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Quay lại gợi ý ngành HUBT-5P</a>
+    </section>
+  </div>
+</div>
+</body>
+</html>

@@ -150,10 +150,14 @@ public class ChatContextService {
 
     private void appendDisc(StringBuilder out, Map<String, Object> d) {
         if (!Boolean.TRUE.equals(d.get("found"))) {
-            out.append("\nTrắc nghiệm DISC: Chưa hoàn thành.\n");
+            out.append("\nTrắc nghiệm DISC: Chưa hoàn thành. Hãy mời thí sinh làm bài DISC ngắn trước khi tư vấn sâu.\n");
             return;
         }
-        out.append("\nKết quả DISC gần nhất: ")
+
+        String primary = firstLetter(d.get("primaryType"), d.get("profileCode"));
+        String secondary = firstLetter(d.get("secondaryType"), null);
+
+        out.append("\nKết quả DISC gần nhất (trục chính để tư vấn): ")
                 .append("D=").append(d.get("dScore")).append("%")
                 .append(", I=").append(d.get("iScore")).append("%")
                 .append(", S=").append(d.get("sScore")).append("%")
@@ -162,6 +166,45 @@ public class ChatContextService {
                 .append(". ");
         if (d.get("interpretation") != null) out.append(d.get("interpretation"));
         out.append('\n');
+
+        out.append("Cách dùng DISC khi tư vấn: ").append(discAdvice(primary));
+        if (secondary != null && !secondary.equals(primary)) {
+            out.append(" Nét bổ trợ ").append(secondary).append(": ")
+                    .append(discStrength(secondary)).append('.');
+        }
+        out.append("\n");
+    }
+
+    private String firstLetter(Object primary, Object profileCode) {
+        String value = primary != null ? String.valueOf(primary) : String.valueOf(profileCode);
+        if (value == null || value.isBlank() || "null".equalsIgnoreCase(value)) return null;
+        String letter = value.trim().substring(0, 1).toUpperCase(Locale.ROOT);
+        return List.of("D", "I", "S", "C").contains(letter) ? letter : null;
+    }
+
+    private String discStrength(String type) {
+        return switch (type) {
+            case "D" -> "quyết đoán, thích mục tiêu rõ và kết quả nhanh";
+            case "I" -> "giao tiếp tốt, thích làm việc với người và truyền cảm hứng";
+            case "S" -> "kiên nhẫn, hợp tác, thích môi trường ổn định";
+            default -> "phân tích, chính xác, thích dữ liệu và tiêu chuẩn rõ ràng";
+        };
+    }
+
+    private String discAdvice(String type) {
+        if (type == null) {
+            return "chưa đủ dữ liệu để nối DISC với ngành, hãy hỏi thêm 1 câu về sở thích học tập.";
+        }
+        return switch (type) {
+            case "D" -> "nhấn mạnh ngành quản trị, kinh doanh, luật kinh tế, logistics nơi cần ra quyết định; "
+                    + "nêu điểm mạnh \"quyết đoán, thích thử thách\" và rủi ro cần bù là thiếu kiên nhẫn với chi tiết.";
+            case "I" -> "nhấn mạnh ngành marketing, truyền thông, ngôn ngữ, du lịch, khách sạn nơi cần giao tiếp; "
+                    + "nêu điểm mạnh \"tạo ảnh hưởng, kết nối\" và rủi ro cần bù là dễ bỏ sót chi tiết.";
+            case "S" -> "nhấn mạnh ngành điều dưỡng, giáo dục mầm non, công tác xã hội, nhân lực, ngôn ngữ; "
+                    + "nêu điểm mạnh \"kiên định, đáng tin\" và rủi ro cần bù là ngại thay đổi.";
+            default -> "nhấn mạnh ngành kế toán, tài chính - ngân hàng, công nghệ thông tin, phân tích dữ liệu, dược; "
+                    + "nêu điểm mạnh \"chính xác, logic\" và rủi ro cần bù là cầu toàn, chậm ra quyết định.";
+        };
     }
 
     private void appendInterests(StringBuilder out, List<String> labels) {
