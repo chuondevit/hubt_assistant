@@ -2,6 +2,8 @@ import {
   ArrowRight,
   Bot,
   MessageCircleMore,
+  Mic,
+  MicOff,
   Send,
   Sparkles,
   X,
@@ -22,6 +24,10 @@ import {
   createChatSession,
   sendChatMessage,
 } from '../../services/chatApi'
+import {
+  listenOnce,
+  speechInSupported,
+} from '../../services/voice'
 
 const quickPrompts = [
   'Điểm chuẩn CNTT gần nhất?',
@@ -40,8 +46,10 @@ export default function FloatingHubtBot() {
   const [text, setText] = useState('')
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
+  const [micOn, setMicOn] = useState(false)
 
   const endRef = useRef(null)
+  const micRef = useRef(null)
 
   const hidden =
     location.pathname.startsWith('/admin') ||
@@ -55,6 +63,47 @@ export default function FloatingHubtBot() {
   }, [messages, sending])
 
   if (hidden) return null
+
+  function toggleMic() {
+    if (!speechInSupported()) {
+      setError('Trình duyệt không hỗ trợ nhập bằng giọng nói. Hãy dùng Chrome hoặc Edge bản mới.')
+      return
+    }
+
+    if (micOn) {
+      micRef.current?.abort()
+      micRef.current = null
+      setMicOn(false)
+      return
+    }
+
+    setError('')
+
+    const mic = listenOnce({
+      onPartial: (next) => setText(next),
+      onFinal: (next) => {
+        micRef.current = null
+        setMicOn(false)
+        setText(next)
+      },
+      onEnd: () => {
+        micRef.current = null
+        setMicOn(false)
+      },
+      onError: () => {
+        micRef.current = null
+        setMicOn(false)
+      },
+    })
+
+    if (!mic) {
+      setError('Không mở được micro. Hãy kiểm tra quyền truy cập micro.')
+      return
+    }
+
+    micRef.current = mic
+    setMicOn(true)
+  }
 
   async function ask(value = text) {
     const content = value.trim()
@@ -258,6 +307,18 @@ export default function FloatingHubtBot() {
               }}
               placeholder="Nhập câu hỏi..."
             />
+
+            <button
+              type="button"
+              className={`mini-mic ${micOn ? 'is-on' : ''}`}
+              aria-label={micOn ? 'Dừng nhập bằng giọng nói' : 'Nhập bằng giọng nói'}
+              title={micOn ? 'Dừng nhập bằng giọng nói' : 'Nhập bằng giọng nói'}
+              aria-pressed={micOn}
+              disabled={!speechInSupported() || sending}
+              onClick={toggleMic}
+            >
+              {micOn ? <MicOff /> : <Mic />}
+            </button>
 
             <button
               onClick={() => ask()}
