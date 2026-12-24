@@ -132,7 +132,8 @@ public class ChatService {
             return "";
         }
 
-        int from = Math.max(0, history.size() - 12);
+        // Giữ 8 lượt gần nhất và cắt mỗi lượt cho gọn để model trả lời nhanh hơn.
+        int from = Math.max(0, history.size() - 8);
         StringBuilder out =
                 new StringBuilder(
                         "\nLịch sử hội thoại gần đây:\n"
@@ -150,7 +151,7 @@ public class ChatService {
                             : "HUBT Assistant: "
             );
 
-            out.append(message.getContent(), 0, Math.min(4000, message.getContent().length()))
+            out.append(message.getContent(), 0, Math.min(1500, message.getContent().length()))
                     .append('\n');
         }
 
